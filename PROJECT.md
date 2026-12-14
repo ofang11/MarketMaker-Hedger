@@ -755,15 +755,7 @@ The application is a research and educational simulator, not a production tradin
 
 ## 13. Current Progress
 
-The project has been conceptually planned in ChatGPT.
-
-Implementation has not yet begun.
-
-The immediate starting point is project initialization and exploration of Treasury instrument modeling, bond pricing and interest rate risk.
-
-Low-latency architecture and zero-GC development should be considered from the beginning, with optimization depth determined collaboratively.
-
-All proposed technologies, architectural decisions and future development directions remain open to discussion.
+Day 1 began in Codex after conceptual planning in ChatGPT. The single-module Java 25 build is set up and verified through the Gradle Wrapper. The first Treasury note model is pending discussion.
 
 ## 14. Progress Log
 
@@ -785,3 +777,13 @@ Update this document as the project evolves.
 Remove or revise outdated proposals when they are no longer relevant.
 
 Documentation should preserve continuity between development sessions without unnecessarily constraining future work.
+
+### Day 1 — Project initialization and Treasury note modeling
+
+- Verified that the shell defaults to Corretto 8. Homebrew OpenJDK 25.0.2 provides a working native ARM64 Java runtime and compiler at `/opt/homebrew/opt/openjdk@25/bin`. Maven is installed. Gradle is absent from `PATH`.
+- Agreed on JDK 25 and Gradle. Added a single Java module using Gradle's Java plugin, configured the Java 25 toolchain and pinned the wrapper to Gradle 9.9.4 with a SHA-256 checksum. The README documents how to run the wrapper with the Homebrew JDK.
+- Verified the wrapper JAR checksum and ran `./gradlew build javaToolchains` successfully with Homebrew JDK 25.0.2. The Java compilation and test tasks reported `NO-SOURCE`. The JUnit 5 dependency can be added with the first domain tests.
+- Proposed an immutable synthetic Treasury note with an instrument identifier and an annual coupon rate expressed as a decimal. An explicit count of remaining semiannual coupon periods belongs to the valuation inputs alongside annual yield. The richer alternative retains the contractual maturity date in reference data and derives cash-flow timing from dates.
+- Proposed coupon-date valuation immediately after that day's payment, regular semiannual cash flows, nominal annual yield compounded semiannually, and prices per $100 face value. For a 4% coupon and two remaining payments, the future cash flows are $2 and $102 per $100 face.
+- Proposed stateless pricing with explicit inputs. A note definition can be constructed once and reused across yield changes. No performance measurements have been made.
+- Next checkpoint: decide whether the first note type includes maturity. Then implement the agreed model and verify its first invariant before moving to pricing and DV01.
